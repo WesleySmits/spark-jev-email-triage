@@ -19,8 +19,8 @@ const body = [
 ].join('\n\n')
 
 // What the live page does with plain text: formatMessageBody makes one
-// paragraph per blank line, keeps single line breaks and quotes, and reduces
-// Markdown-like links to their labels.
+// paragraph per blank line, keeps single line breaks and quotes, and turns
+// safe Markdown-like web links into anchors.
 function paragraphs(children: ReactNode) {
   return typeof children === 'string' ? formatMessageBody(children) : children
 }
@@ -260,9 +260,9 @@ export const HostilePlainText: Story = {
 /**
  * Plain text as a newsletter or reply arrives from Spark: Markdown-like links
  * around long tracking URLs, a linked logo, bold markers and a quoted reply.
- * Links show as their label, or the hostname when the label is empty; nothing
- * is a link, no image loads, and the quote keeps its structure. A malformed
- * link and a `javascript:` link with no label stay literal text.
+ * Links show as their label, or the hostname when the label is empty, and
+ * open safely in a new tab. No image loads, and the quote keeps its structure.
+ * A malformed link and a `javascript:` link with no label stay literal text.
  */
 export const MarkdownLikeText: Story = {
   args: {
@@ -283,7 +283,13 @@ export const MarkdownLikeText: Story = {
   play: async ({ canvasElement }) => {
     const body = canvasElement.querySelector('.message-reader__body')
     await expect(body).not.toBeNull()
-    await expect(body?.querySelectorAll('a, img, script, iframe, [href], [src]')).toHaveLength(0)
+    const links = [...(body?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])]
+    await expect(links).toHaveLength(4)
+    await expect(body?.querySelectorAll('a[href^="http://"], a[href^="https://"]')).toHaveLength(4)
+    await expect(
+      body?.querySelectorAll('a[target="_blank"][rel="noreferrer noopener"]'),
+    ).toHaveLength(4)
+    await expect(body?.querySelectorAll('img, script, iframe, [src]')).toHaveLength(0)
     await expect(body?.textContent).not.toContain('click.example.com')
     await expect(body?.textContent).toContain('Read the article · example.org')
     await expect(body?.querySelectorAll('blockquote blockquote')).toHaveLength(1)
