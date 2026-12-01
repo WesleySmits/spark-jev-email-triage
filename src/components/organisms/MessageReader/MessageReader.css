@@ -56,6 +56,23 @@
   margin-bottom: 0;
 }
 
+.message-reader__link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.16em;
+}
+
+.message-reader__link:hover {
+  color: var(--ink);
+}
+
+.message-reader__link:focus-visible {
+  border-radius: var(--r1);
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* A quoted reply from formatMessageBody: set back by a rule and quieter
  * text, nested as deep as the mail nests it. */
 .message-reader__quote {
